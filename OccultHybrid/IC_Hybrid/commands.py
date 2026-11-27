@@ -5,7 +5,7 @@ from services import client_manager
 from sims.occult.occult_enums import OccultType
 from sims.occult.occult_tracker import OccultTracker
 from sims.outfits.outfit_enums import OutfitCategory
-from sims4.commands import CommandRestrictionFlags, CommandType, Command, client_cheat, CheatOutput, Output
+from sims4.commands import CommandRestrictionFlags, CommandType, Command, client_cheat, Output, CheatOutput
 from sims4.common import Pack
 from sims4.resources import Types
 from sims4.log import Logger
@@ -268,6 +268,7 @@ def force_add_trait(trait_type: TunableInstanceParam(Types.TRAIT), opt_sim: Opti
     sim = get_optional_target(opt_sim, _connection)
     if sim is None:
         output('No valid sim specified for iced_cream.hybrid.commands.remove_conflicting_traits_for_occult_type')
+        return False
     if trait_type is None:
         output('no trait id specified')
         return False
@@ -309,7 +310,7 @@ def delete_form(occult_type: OccultType=OccultType.VAMPIRE, opt_sim: OptionalTar
     return True
 
 
-@Command('td1hybrid.commands.restore_occult')
+@Command('td1hybrid.commands.restore_occult', command_type=CommandType.Live)
 def restore_occult(opt_sim: OptionalTargetParam=None, _connection=None):
     if not _connection:
         _connection = client_manager().get_first_client_id()
@@ -361,7 +362,7 @@ def restore_occult(opt_sim: OptionalTargetParam=None, _connection=None):
                         # add_occult_type(occult, OptionalTargetParam(str(sim_info.id)))
                         if k == OccultType.WITCH:
                             continue
-                        else:
+                        elif old_cache is not None and occult in old_cache:
                             new_form_map[occult] = old_cache[occult]
                     # else:
                     #     if occult == OccultType.WEREWOLF or occult == OccultType.FAIRY and hasattr(sim_info, "pelt_layers"):
@@ -390,7 +391,7 @@ def restore_occult(opt_sim: OptionalTargetParam=None, _connection=None):
         process_sim(household_sim.sim_info)
 
 
-@Command('td1hybrid.commands.recalc_all')
+@Command('td1hybrid.commands.recalc_all', command_type=CommandType.Live)
 def cmd_recalc_all(opt_sim: OptionalTargetParam=None, _connection=None):
     output = CheatOutput(_connection)
     sim = get_optional_target(opt_sim, _connection)
@@ -401,9 +402,9 @@ def cmd_recalc_all(opt_sim: OptionalTargetParam=None, _connection=None):
     return True
 
 
-@Command('td1hybrid.view_sim_cached_occults')
+@Command('td1hybrid.view_sim_cached_occults', command_type=CommandType.Live)
 def cmd_view_cache_occults(opt_sim: OptionalTargetParam, _connection=None):
-    output = Output(_connection)
+    output = CheatOutput(_connection)
     sim = get_optional_target(opt_sim, _connection)
     occult_tracker = sim.sim_info.occult_tracker
 
@@ -422,9 +423,9 @@ def cmd_view_cache_occults(opt_sim: OptionalTargetParam, _connection=None):
             )
 
 
-@Command('td1hybrid.refresh_motives')
+@Command('td1hybrid.refresh_motives', command_type=CommandType.Live)
 def cmd_refresh_motives(opt_sim: OptionalTargetParam, _connection=None):
-    output = Output(_connection)
+    output = CheatOutput(_connection)
     sim = get_optional_target(opt_sim, _connection)
     sim.sim_info.trait_tracker.sort_and_send_commodity_list()
     output(f"Motive List updated.")
@@ -432,7 +433,7 @@ def cmd_refresh_motives(opt_sim: OptionalTargetParam, _connection=None):
 
 @Command("td1occulthandler.switch_occult", command_type=CommandType.Live)
 def cmd_switch_occult(opt_sim: OptionalTargetParam, occult: str, _connection=None):
-    output = Output(_connection)
+    output = CheatOutput(_connection)
     sim = get_optional_target(opt_sim, _connection)
     occult_tracker = sim.sim_info.occult_tracker
     trait_tracker = sim.sim_info.trait_tracker
@@ -447,6 +448,7 @@ def cmd_switch_occult(opt_sim: OptionalTargetParam, occult: str, _connection=Non
 
     except ValueError:
         output(f"The specified occult type does not exist.\nAllowed OccultTypes: {OccultType.names}")
+        return
 
     if sim is None:
         output('No valid target specified.')
@@ -487,9 +489,9 @@ def cmd_switch_occult(opt_sim: OptionalTargetParam, occult: str, _connection=Non
     output(f"Sim: {sim.sim_info.first_name} {sim.sim_info.last_name} | Switched to Occult: {occult}")
 
 
-@Command('td1hybrid.view_global_cached_occults')
+@Command('td1hybrid.view_global_cached_occults', command_type=CommandType.Live)
 def cmd_view_global_cache_occults(_connection=None):
-    output = Output(_connection)
+    output = CheatOutput(_connection)
 
     msg = (
         f"OCCULTDATACACHE CLASS\n\n"
@@ -505,9 +507,9 @@ def cmd_view_global_cache_occults(_connection=None):
         master_logger.info(msg)
 
 
-@Command('td1hybrid.view_cas_cached_sims')
+@Command('td1hybrid.view_cas_cached_sims', command_type=CommandType.Live)
 def cmd_view_cas_cached_sims(_connection=None):
-    output = Output(_connection)
+    output = CheatOutput(_connection)
 
     msg = f"CAS OCCULT MAP CACHE\n\n"
     output(msg)
@@ -525,9 +527,9 @@ def cmd_view_cas_cached_sims(_connection=None):
         master_logger.info(msg)
 
 
-@Command("td1occulthybrid.help")
+@Command("td1occulthybrid.help", command_type=CommandType.Live)
 def cmd_view_help(_connection=None):
-    output = Output(_connection)
+    output = CheatOutput(_connection)
     output('============================================================================')
     output("iced_cream.hybrid.commands.edit_form_in_cas {occult_type} {opt_sim}")
     output("iced_cream.hybrid.commands.set_occult_type {occult_type} {opt_sim}")

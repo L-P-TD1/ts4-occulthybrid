@@ -118,7 +118,7 @@ def process_sim(sim_info):
                     # add_occult_type(occult, OptionalTargetParam(str(sim_info.id)))
                     if k == OccultType.WITCH:
                         continue
-                    else:
+                    elif old_cache is not None and occult in old_cache:
                         new_form_map[occult] = old_cache[occult]
                 # else:
                 #     if occult == OccultType.WEREWOLF or occult == OccultType.FAIRY and hasattr(sim_info, "pelt_layers"):
