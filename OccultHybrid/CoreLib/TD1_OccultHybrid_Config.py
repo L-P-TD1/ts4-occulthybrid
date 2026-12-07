@@ -35,6 +35,7 @@ from sims4.localization import LocalizationHelperTuning
 from sims4.tuning.tunable import TunableMapping, Tunable, TunableTuple
 from ui.ui_dialog import UiDialogOkCancel
 from ui.ui_dialog_generic import UiDialogTextInputOkCancel
+
 from ui.ui_dialog_notification import UiDialogNotification
 from OccultHybrid.UtilLib.ConfigJSON import ConfigJSON
 from OccultHybrid.UtilLib.ConfigTemplate import CONFIG_NAME, CONFIG_DEFAULT, CONFIG_CHANGE_SHOW
@@ -44,7 +45,7 @@ from OccultHybrid.UtilLib.ConfigTemplate import CONFIG_NAME, CONFIG_DEFAULT, CON
 try:
     from MasterApprenticeLib.TD1_Lib_ApprenticeLogger import ApprenticeLogger
 
-    apprentice_logger = ApprenticeLogger('TD1 Developer/Debug Access Panel Config', main_owner='TwelfthDoctor1')
+    apprentice_logger = ApprenticeLogger('TD1 OccultHybrid Config', main_owner='TwelfthDoctor1')
 
 except ImportError:
     apprentice_logger = False
